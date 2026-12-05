@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bisous 💋</title>
-  <meta name="description" content="Un site qui ne sert à rien, à part envoyer des bisous.">
+  <title>Des petits bisous 💋</title>
+  <meta name="description" content="Des petits bisous, une perruche, et c'est tout.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💋</text></svg>">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -13,143 +13,295 @@
 
     body {
       font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
-      background: linear-gradient(160deg, #ffe3ec 0%, #ffc2d4 50%, #ff9ebb 100%);
+      background: linear-gradient(170deg, #fff0f5 0%, #ffd6e4 55%, #ffb8cf 100%);
       color: #7a1037;
+      min-height: 100vh;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
+      gap: 26px;
+      padding: 20px;
+    }
+
+    /* ---------- Petits cœurs qui montent en fond ---------- */
+    #coeurs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
       overflow: hidden;
-      cursor: pointer;
-      user-select: none;
-      padding: 24px;
     }
-
-    h1 {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(4rem, 18vw, 11rem);
+    .coeur {
+      position: absolute;
+      bottom: -40px;
+      color: #ff6b9a;
       line-height: 1;
-      letter-spacing: -0.02em;
-      text-shadow: 0 6px 0 rgba(255, 255, 255, 0.6);
-      animation: battement 1.6s ease-in-out infinite;
+      animation: monte linear forwards;
+      will-change: transform, opacity;
+    }
+    @keyframes monte {
+      0%   { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+      10%  { opacity: var(--o); }
+      50%  { transform: translate(var(--dx), -55vh) rotate(var(--r)); }
+      90%  { opacity: var(--o); }
+      100% { transform: translate(0, -112vh) rotate(0deg); opacity: 0; }
     }
 
-    p.sous-titre {
-      margin-top: 1rem;
-      font-size: clamp(1rem, 3.5vw, 1.4rem);
-      max-width: 32ch;
+    /* ---------- Vidéo au centre ---------- */
+    .cadre {
+      position: relative;
+      z-index: 1;
+      background: #fff;
+      padding: 10px 10px 12px;
+      border-radius: 22px;
+      box-shadow: 0 18px 40px rgba(166, 30, 77, 0.25), 0 0 0 6px rgba(255, 255, 255, 0.5);
+      transform: rotate(-1.5deg);
     }
-
-    button {
-      margin-top: 2.2rem;
-      font: inherit;
+    .cadre.smack { animation: smack 0.35s ease-out; }
+    @keyframes smack {
+      0%   { transform: rotate(-1.5deg) scale(1); }
+      30%  { transform: rotate(1deg) scale(1.04); }
+      60%  { transform: rotate(-2.5deg) scale(0.98); }
+      100% { transform: rotate(-1.5deg) scale(1); }
+    }
+    video {
+      display: block;
+      height: min(58vh, 520px);
+      aspect-ratio: 478 / 850;
+      object-fit: cover;
+      border-radius: 14px;
+      background: #ffe3ec;
+    }
+    #son {
+      position: absolute;
+      right: 18px;
+      bottom: 20px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
       font-size: 1.15rem;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+    #son:focus-visible { outline: 3px solid #d6336c; outline-offset: 2px; }
+
+    /* ---------- Bouton bisous ---------- */
+    #bisous {
+      position: relative;
+      z-index: 1;
+      font: inherit;
+      font-size: 1.5rem;
       font-weight: bold;
+      letter-spacing: 0.04em;
       color: #fff;
       background: #d6336c;
       border: none;
       border-radius: 999px;
-      padding: 0.9em 1.8em;
+      padding: 0.7em 2.2em;
       cursor: pointer;
-      box-shadow: 0 6px 0 #a61e4d;
-      transition: transform 0.08s, box-shadow 0.08s;
+      box-shadow: 0 7px 0 #a61e4d, 0 12px 24px rgba(166, 30, 77, 0.3);
+      transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+      -webkit-tap-highlight-color: transparent;
     }
-    button:hover { background: #e64980; }
-    button:active { transform: translateY(4px); box-shadow: 0 2px 0 #a61e4d; }
-    button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+    #bisous:hover { background: #e64980; }
+    #bisous:active { transform: translateY(5px); box-shadow: 0 2px 0 #a61e4d, 0 6px 12px rgba(166, 30, 77, 0.3); }
+    #bisous:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 
-    #compteur {
-      margin-top: 1.2rem;
-      font-size: 1rem;
-      min-height: 1.5em;
-      opacity: 0.85;
+    /* ---------- Marques de bisous (lèvres) ---------- */
+    .marque {
+      position: fixed;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -50%) rotate(var(--r)) scale(1.35);
+      animation: apparait 5.5s ease-out forwards;
+      filter: drop-shadow(0 2px 2px rgba(122, 16, 55, 0.18));
+    }
+    @keyframes apparait {
+      0%   { opacity: 0;    transform: translate(-50%, -50%) rotate(var(--r)) scale(1.35); }
+      8%   { opacity: 0.95; transform: translate(-50%, -50%) rotate(var(--r)) scale(1); }
+      70%  { opacity: 0.9;  transform: translate(-50%, -50%) rotate(var(--r)) scale(1); }
+      100% { opacity: 0;    transform: translate(-50%, -50%) rotate(var(--r)) scale(1); }
     }
 
     footer {
       position: fixed;
-      bottom: 14px;
+      bottom: 10px;
       left: 0;
       right: 0;
+      text-align: center;
       font-size: 0.8rem;
-      opacity: 0.6;
-    }
-
-    .bisou {
-      position: fixed;
-      pointer-events: none;
-      font-size: 2.4rem;
-      animation: envol 2.2s ease-out forwards;
-      will-change: transform, opacity;
-    }
-
-    @keyframes envol {
-      0%   { transform: translate(-50%, -50%) scale(0.4) rotate(0deg); opacity: 0; }
-      15%  { transform: translate(-50%, -50%) scale(1.15) rotate(var(--r)); opacity: 1; }
-      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% - 220px)) scale(0.9) rotate(var(--r)); opacity: 0; }
-    }
-
-    @keyframes battement {
-      0%, 100% { transform: scale(1); }
-      15%      { transform: scale(1.06); }
-      30%      { transform: scale(1); }
-      45%      { transform: scale(1.04); }
+      opacity: 0.55;
+      z-index: 1;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      h1 { animation: none; }
-      .bisou { animation-duration: 0.01s; }
+      .coeur { display: none; }
+      .cadre.smack { animation: none; }
     }
   </style>
 </head>
 <body>
-  <h1>Bisous</h1>
-  <p class="sous-titre">Ce site ne sert à rien.<br>À part t'envoyer des bisous.</p>
-  <button id="envoyer" type="button">Envoyer un bisou 💋</button>
-  <p id="compteur" aria-live="polite"></p>
-  <footer>Clique n'importe où pour en envoyer plus · <span id="domaine">bisous</span></footer>
+  <div id="coeurs" aria-hidden="true"></div>
+
+  <div class="cadre" id="cadre">
+    <video id="video" src="video.mp4" poster="poster.jpg" autoplay muted loop playsinline preload="auto"
+           aria-label="Une perruche jaune dans sa cage"></video>
+    <button id="son" type="button" aria-label="Activer le son de la vidéo">🔇</button>
+  </div>
+
+  <button id="bisous" type="button">bisous</button>
+
+  <footer id="pied">des petits bisous</footer>
+
+  <!-- Modèle de la marque de lèvres (rouge à lèvres) -->
+  <template id="levres">
+    <svg viewBox="0 0 200 124" width="120" height="74" aria-hidden="true">
+      <!-- lèvre du haut, avec l'arc de cupidon -->
+      <path fill="var(--c)" d="M8 62 C30 30 58 14 82 24 C90 28 95 33 100 38 C105 33 110 28 118 24 C142 14 170 30 192 62 C168 58 140 60 100 63 C60 60 32 58 8 62 Z"/>
+      <!-- lèvre du bas -->
+      <path fill="var(--c)" d="M8 65 C40 68 70 70 100 70 C130 70 160 68 192 65 C172 100 140 118 100 118 C60 118 28 100 8 65 Z"/>
+      <!-- petites stries pour l'effet empreinte -->
+      <g stroke="#fff" stroke-opacity="0.35" stroke-width="2.2" stroke-linecap="round" fill="none">
+        <path d="M60 34 L64 52"/><path d="M80 30 L82 54"/><path d="M120 30 L118 54"/><path d="M140 34 L136 52"/>
+        <path d="M56 78 L60 100"/><path d="M78 80 L80 108"/><path d="M100 80 L100 110"/><path d="M122 80 L120 108"/><path d="M144 78 L140 100"/>
+      </g>
+    </svg>
+  </template>
 
   <script>
-    const emojis = ["💋", "😘", "❤️", "💕", "💖", "😚"];
-    let total = 0;
+    /* ---------- Petits cœurs ---------- */
+    const coeurs = document.getElementById("coeurs");
+    const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const teintes = ["#ff6b9a", "#ff8fb1", "#f06595", "#ffa8c5", "#e64980"];
 
-    // Affiche le nom de domaine réel en bas de page
-    if (location.hostname) {
-      document.getElementById("domaine").textContent = location.hostname.replace(/^www\./, "");
+    function lancerCoeur() {
+      if (document.hidden || coeurs.childElementCount > 40) return;
+      const c = document.createElement("span");
+      c.className = "coeur";
+      c.textContent = "♥";
+      const taille = 12 + Math.random() * 26;
+      c.style.left = (Math.random() * 100) + "vw";
+      c.style.fontSize = taille + "px";
+      c.style.color = teintes[Math.floor(Math.random() * teintes.length)];
+      c.style.animationDuration = (9 + Math.random() * 8) + "s";
+      c.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
+      c.style.setProperty("--r", (Math.random() * 60 - 30) + "deg");
+      c.style.setProperty("--o", (0.35 + Math.random() * 0.45).toFixed(2));
+      coeurs.appendChild(c);
+      c.addEventListener("animationend", () => c.remove());
+    }
+    if (!reduit) {
+      for (let i = 0; i < 10; i++) setTimeout(lancerCoeur, i * 250);
+      setInterval(lancerCoeur, 650);
     }
 
-    function envoyerBisou(x, y) {
-      const el = document.createElement("span");
-      el.className = "bisou";
-      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-      el.style.left = x + "px";
-      el.style.top = y + "px";
-      el.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
-      el.style.setProperty("--r", (Math.random() * 50 - 25) + "deg");
-      document.body.appendChild(el);
-      el.addEventListener("animationend", () => el.remove());
-
-      total++;
-      document.getElementById("compteur").textContent =
-        total === 1 ? "1 bisou envoyé" : total + " bisous envoyés";
-    }
-
-    // Le bouton envoie une petite rafale depuis le centre
-    document.getElementById("envoyer").addEventListener("click", (e) => {
-      e.stopPropagation();
-      const r = e.currentTarget.getBoundingClientRect();
-      for (let i = 0; i < 6; i++) {
-        setTimeout(() => {
-          envoyerBisou(
-            r.left + r.width / 2 + (Math.random() * 120 - 60),
-            r.top + (Math.random() * 20 - 10)
-          );
-        }, i * 90);
-      }
+    /* ---------- Son de la vidéo ---------- */
+    const video = document.getElementById("video");
+    const boutonSon = document.getElementById("son");
+    boutonSon.addEventListener("click", () => {
+      video.muted = !video.muted;
+      if (!video.muted) video.play().catch(() => {});
+      boutonSon.textContent = video.muted ? "🔇" : "🔊";
+      boutonSon.setAttribute("aria-label", video.muted ? "Activer le son de la vidéo" : "Couper le son de la vidéo");
     });
 
-    // Un clic n'importe où envoie un bisou à cet endroit
-    document.body.addEventListener("click", (e) => envoyerBisou(e.clientX, e.clientY));
+    /* ---------- Bruit de bisou (synthétisé, aucun fichier) ---------- */
+    let audio = null;
+    function bruitDeBisou() {
+      try {
+        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+        if (audio.state === "suspended") audio.resume();
+        const t = audio.currentTime + 0.01;
+        const hauteur = 0.85 + Math.random() * 0.3; // chaque bisou est un peu différent
+
+        // 1) le « mmm » : petit son nasal très court
+        const mmm = audio.createOscillator();
+        const gMmm = audio.createGain();
+        mmm.type = "triangle";
+        mmm.frequency.setValueAtTime(220 * hauteur, t);
+        mmm.frequency.linearRampToValueAtTime(260 * hauteur, t + 0.09);
+        gMmm.gain.setValueAtTime(0.0001, t);
+        gMmm.gain.exponentialRampToValueAtTime(0.10, t + 0.03);
+        gMmm.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+        mmm.connect(gMmm).connect(audio.destination);
+        mmm.start(t);
+        mmm.stop(t + 0.12);
+
+        // 2) le « smack » : claquement humide (bruit filtré très bref)
+        const tc = t + 0.10;
+        const duree = 0.07;
+        const tampon = audio.createBuffer(1, Math.ceil(audio.sampleRate * duree), audio.sampleRate);
+        const d = tampon.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+        const bruit = audio.createBufferSource();
+        bruit.buffer = tampon;
+        const filtre = audio.createBiquadFilter();
+        filtre.type = "bandpass";
+        filtre.frequency.setValueAtTime(1800 * hauteur, tc);
+        filtre.frequency.exponentialRampToValueAtTime(900 * hauteur, tc + duree);
+        filtre.Q.value = 1.4;
+        const gBruit = audio.createGain();
+        gBruit.gain.setValueAtTime(0.9, tc);
+        gBruit.gain.exponentialRampToValueAtTime(0.0001, tc + duree);
+        bruit.connect(filtre).connect(gBruit).connect(audio.destination);
+        bruit.start(tc);
+
+        // 3) le « pop » des lèvres qui se décollent
+        const pop = audio.createOscillator();
+        const gPop = audio.createGain();
+        pop.type = "sine";
+        pop.frequency.setValueAtTime(1400 * hauteur, tc);
+        pop.frequency.exponentialRampToValueAtTime(380 * hauteur, tc + 0.05);
+        gPop.gain.setValueAtTime(0.0001, tc);
+        gPop.gain.exponentialRampToValueAtTime(0.45, tc + 0.004);
+        gPop.gain.exponentialRampToValueAtTime(0.0001, tc + 0.07);
+        pop.connect(gPop).connect(audio.destination);
+        pop.start(tc);
+        pop.stop(tc + 0.08);
+      } catch (e) { /* pas de son possible : tant pis, il reste le bisou visuel */ }
+    }
+
+    /* ---------- Marque de lèvres au hasard ---------- */
+    const modele = document.getElementById("levres");
+    const rouges = ["#e0115f", "#d6336c", "#c2185b", "#ff3d7f", "#b80f4a"];
+
+    function poserBisou() {
+      const el = document.createElement("div");
+      el.className = "marque";
+      el.appendChild(modele.content.cloneNode(true));
+      const largeur = 80 + Math.random() * 90;
+      const svg = el.querySelector("svg");
+      svg.setAttribute("width", Math.round(largeur));
+      svg.setAttribute("height", Math.round(largeur * 0.62));
+      el.style.setProperty("--c", rouges[Math.floor(Math.random() * rouges.length)]);
+      el.style.setProperty("--r", (Math.random() * 60 - 30) + "deg");
+      // position au hasard, en gardant les lèvres entières dans l'écran
+      const marge = largeur / 2 + 10;
+      el.style.left = (marge + Math.random() * (window.innerWidth - 2 * marge)) + "px";
+      el.style.top = (marge + Math.random() * (window.innerHeight - 2 * marge)) + "px";
+      document.body.appendChild(el);
+      el.addEventListener("animationend", () => el.remove());
+    }
+
+    const cadre = document.getElementById("cadre");
+    document.getElementById("bisous").addEventListener("click", () => {
+      bruitDeBisou();
+      poserBisou();
+      cadre.classList.remove("smack");
+      void cadre.offsetWidth; // relance l'animation même en cliquant vite
+      cadre.classList.add("smack");
+      if (video.paused) video.play().catch(() => {});
+    });
+
+    // Affiche le vrai nom de domaine en bas de page
+    if (location.hostname && !location.hostname.endsWith("github.io")) {
+      document.getElementById("pied").textContent = location.hostname.replace(/^www\./, "");
+    }
   </script>
 </body>
 </html>
