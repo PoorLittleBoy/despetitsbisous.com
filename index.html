@@ -210,60 +210,47 @@
       boutonSon.setAttribute("aria-label", video.muted ? "Activer le son de la vidéo" : "Couper le son de la vidéo");
     });
 
-    /* ---------- Bruit de bisou (synthétisé, aucun fichier) ---------- */
-    let audio = null;
+    /* ---------- Bruits de bisous (tes enregistrements, joués au hasard) ---------- */
+    const fichiersBisous = ["sons/bisous1.mp3", "sons/bisous2.mp3", "sons/bisous3.mp3", "sons/bisous4.mp3", "sons/bisous5.mp3"];
+    // Préchargement dès l'ouverture de la page, pour que le son parte tout de suite au clic
+    const donnees = fichiersBisous.map(src => fetch(src).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
+    let audio = null, tampons = null, dernier = -1;
+
+    function choisirBisou() {
+      let i;
+      do { i = Math.floor(Math.random() * fichiersBisous.length); }
+      while (fichiersBisous.length > 1 && i === dernier); // jamais deux fois le même d'affilée
+      dernier = i;
+      return i;
+    }
+
+    function preparerTampons() {
+      return Promise.all(donnees).then(bruts => Promise.all(bruts.map(b =>
+        b ? new Promise(ok => audio.decodeAudioData(b.slice(0), ok, () => ok(null))) : null
+      )));
+    }
+
+    function jouerSansWebAudio(i) {
+      const a = new Audio(fichiersBisous[i]);
+      a.play().catch(() => {});
+    }
+
     function bruitDeBisou() {
+      const i = choisirBisou();
       try {
         audio = audio || new (window.AudioContext || window.webkitAudioContext)();
         if (audio.state === "suspended") audio.resume();
-        const t = audio.currentTime + 0.01;
-        const hauteur = 0.85 + Math.random() * 0.3; // chaque bisou est un peu différent
-
-        // 1) le « mmm » : petit son nasal très court
-        const mmm = audio.createOscillator();
-        const gMmm = audio.createGain();
-        mmm.type = "triangle";
-        mmm.frequency.setValueAtTime(220 * hauteur, t);
-        mmm.frequency.linearRampToValueAtTime(260 * hauteur, t + 0.09);
-        gMmm.gain.setValueAtTime(0.0001, t);
-        gMmm.gain.exponentialRampToValueAtTime(0.10, t + 0.03);
-        gMmm.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
-        mmm.connect(gMmm).connect(audio.destination);
-        mmm.start(t);
-        mmm.stop(t + 0.12);
-
-        // 2) le « smack » : claquement humide (bruit filtré très bref)
-        const tc = t + 0.10;
-        const duree = 0.07;
-        const tampon = audio.createBuffer(1, Math.ceil(audio.sampleRate * duree), audio.sampleRate);
-        const d = tampon.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
-        const bruit = audio.createBufferSource();
-        bruit.buffer = tampon;
-        const filtre = audio.createBiquadFilter();
-        filtre.type = "bandpass";
-        filtre.frequency.setValueAtTime(1800 * hauteur, tc);
-        filtre.frequency.exponentialRampToValueAtTime(900 * hauteur, tc + duree);
-        filtre.Q.value = 1.4;
-        const gBruit = audio.createGain();
-        gBruit.gain.setValueAtTime(0.9, tc);
-        gBruit.gain.exponentialRampToValueAtTime(0.0001, tc + duree);
-        bruit.connect(filtre).connect(gBruit).connect(audio.destination);
-        bruit.start(tc);
-
-        // 3) le « pop » des lèvres qui se décollent
-        const pop = audio.createOscillator();
-        const gPop = audio.createGain();
-        pop.type = "sine";
-        pop.frequency.setValueAtTime(1400 * hauteur, tc);
-        pop.frequency.exponentialRampToValueAtTime(380 * hauteur, tc + 0.05);
-        gPop.gain.setValueAtTime(0.0001, tc);
-        gPop.gain.exponentialRampToValueAtTime(0.45, tc + 0.004);
-        gPop.gain.exponentialRampToValueAtTime(0.0001, tc + 0.07);
-        pop.connect(gPop).connect(audio.destination);
-        pop.start(tc);
-        pop.stop(tc + 0.08);
-      } catch (e) { /* pas de son possible : tant pis, il reste le bisou visuel */ }
+        tampons = tampons || preparerTampons();
+        tampons.then(liste => {
+          if (!liste[i]) return jouerSansWebAudio(i);
+          const son = audio.createBufferSource(); // un nouveau à chaque clic : les bisous peuvent se superposer
+          son.buffer = liste[i];
+          son.connect(audio.destination);
+          son.start();
+        });
+      } catch (e) {
+        jouerSansWebAudio(i);
+      }
     }
 
     /* ---------- Marque de lèvres au hasard ---------- */
