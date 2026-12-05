@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bisous 💋</title>
+  <meta name="description" content="Un site qui ne sert à rien, à part envoyer des bisous.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💋</text></svg>">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      background: linear-gradient(160deg, #ffe3ec 0%, #ffc2d4 50%, #ff9ebb 100%);
+      color: #7a1037;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      padding: 24px;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(4rem, 18vw, 11rem);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      text-shadow: 0 6px 0 rgba(255, 255, 255, 0.6);
+      animation: battement 1.6s ease-in-out infinite;
+    }
+
+    p.sous-titre {
+      margin-top: 1rem;
+      font-size: clamp(1rem, 3.5vw, 1.4rem);
+      max-width: 32ch;
+    }
+
+    button {
+      margin-top: 2.2rem;
+      font: inherit;
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: #fff;
+      background: #d6336c;
+      border: none;
+      border-radius: 999px;
+      padding: 0.9em 1.8em;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #a61e4d;
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+    button:hover { background: #e64980; }
+    button:active { transform: translateY(4px); box-shadow: 0 2px 0 #a61e4d; }
+    button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+
+    #compteur {
+      margin-top: 1.2rem;
+      font-size: 1rem;
+      min-height: 1.5em;
+      opacity: 0.85;
+    }
+
+    footer {
+      position: fixed;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      font-size: 0.8rem;
+      opacity: 0.6;
+    }
+
+    .bisou {
+      position: fixed;
+      pointer-events: none;
+      font-size: 2.4rem;
+      animation: envol 2.2s ease-out forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes envol {
+      0%   { transform: translate(-50%, -50%) scale(0.4) rotate(0deg); opacity: 0; }
+      15%  { transform: translate(-50%, -50%) scale(1.15) rotate(var(--r)); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% - 220px)) scale(0.9) rotate(var(--r)); opacity: 0; }
+    }
+
+    @keyframes battement {
+      0%, 100% { transform: scale(1); }
+      15%      { transform: scale(1.06); }
+      30%      { transform: scale(1); }
+      45%      { transform: scale(1.04); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      h1 { animation: none; }
+      .bisou { animation-duration: 0.01s; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Bisous</h1>
+  <p class="sous-titre">Ce site ne sert à rien.<br>À part t'envoyer des bisous.</p>
+  <button id="envoyer" type="button">Envoyer un bisou 💋</button>
+  <p id="compteur" aria-live="polite"></p>
+  <footer>Clique n'importe où pour en envoyer plus · <span id="domaine">bisous</span></footer>
+
+  <script>
+    const emojis = ["💋", "😘", "❤️", "💕", "💖", "😚"];
+    let total = 0;
+
+    // Affiche le nom de domaine réel en bas de page
+    if (location.hostname) {
+      document.getElementById("domaine").textContent = location.hostname.replace(/^www\./, "");
+    }
+
+    function envoyerBisou(x, y) {
+      const el = document.createElement("span");
+      el.className = "bisou";
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      el.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+      el.style.setProperty("--r", (Math.random() * 50 - 25) + "deg");
+      document.body.appendChild(el);
+      el.addEventListener("animationend", () => el.remove());
+
+      total++;
+      document.getElementById("compteur").textContent =
+        total === 1 ? "1 bisou envoyé" : total + " bisous envoyés";
+    }
+
+    // Le bouton envoie une petite rafale depuis le centre
+    document.getElementById("envoyer").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const r = e.currentTarget.getBoundingClientRect();
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+          envoyerBisou(
+            r.left + r.width / 2 + (Math.random() * 120 - 60),
+            r.top + (Math.random() * 20 - 10)
+          );
+        }, i * 90);
+      }
+    });
+
+    // Un clic n'importe où envoie un bisou à cet endroit
+    document.body.addEventListener("click", (e) => envoyerBisou(e.clientX, e.clientY));
+  </script>
+</body>
+</html>
